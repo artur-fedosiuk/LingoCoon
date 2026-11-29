@@ -95,7 +95,15 @@ Existing server variables remain required in Vercel Preview and Production:
 `READING_TTS_CACHE_SECRET` (at least 32 characters), and `CRON_SECRET` (at least
 32 characters) for private cache cleanup. Never prefix secrets with NEXT_PUBLIC.
 Keep the cache secret stable when reusing the same private cache. Period renewal
-is still explicit; the currently activated period ends 2026-10-01 00:00 UTC.
+is automatic: a pg_cron job in the production database calls
+`public.google_tts_roll_period()` daily at 00:05 UTC. It opens the next monthly
+period, contiguous with the last one, when fewer than 3 days remain, copying
+`character_limit`, `outside_characters` and `voice_tier` from the last period. It
+never creates the first period and does nothing if the last period is disabled
+(kill switch). App roles cannot execute it. The job is scheduled by hand with
+`cron.schedule('google-tts-roll-period', '5 0 * * *', 'select public.google_tts_roll_period()')`,
+not in a migration, because the isolated CI database has no pg_cron. If the job
+stops, new audio fails closed (`quota_exceeded`) while cached audio keeps working.
 
 Release sequence:
 

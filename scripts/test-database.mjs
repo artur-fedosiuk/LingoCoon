@@ -30,7 +30,7 @@ for (const name of readdirSync('supabase/migrations').filter(name => name.endsWi
     query("delete from public.google_tts_budget_periods where starts_at = '2000-01-01'");
   }
 }
-for (const name of ['database_security.sql', 'reading_tts.sql', 'google_tts_budget.sql', 'tts_admission.sql']) {
+for (const name of ['database_security.sql', 'reading_tts.sql', 'google_tts_budget.sql', 'google_tts_roll.sql', 'tts_admission.sql']) {
   file(`supabase/tests/${name}`);
 }
 
